@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Overlay</title>
+
+<style>
+/* 🧊 TRANSPARENT BACKGROUND */
+html, body {
+  background: transparent;
+  margin: 0;
+  height: 100%;
+  font-family: Arial;
+
+  /* 🖱️ DRAG WINDOW */
+  -webkit-app-region: drag;
+}
+
+/* LAYOUT */
+.container {
+  display: flex;
+  gap: 60px;
+  padding: 20px;
+}
+
+/* KEYBOARD */
+.keyboard {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+}
+
+/* KEYS */
+.key {
+  width: 65px;
+  height: 65px;
+  margin: 6px;
+  background: rgba(0,0,0,0.6);
+  color: #00ffcc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #00ffcc;
+  border-radius: 12px;
+  box-shadow: 0 0 8px #00ffcc44;
+  font-weight: bold;
+  transform: skew(-10deg);
+  transition: all 0.08s ease;
+
+  /* allow clicking keys */
+  -webkit-app-region: no-drag;
+}
+
+.key.active {
+  background: #00ffcc;
+  color: black;
+  box-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
+}
+
+/* BIG KEYS */
+.wide {
+  width: 130px;
+}
+
+.space {
+  width: 220px;
+}
+
+/* MOUSE */
+.mouse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* allow clicking mouse */
+  -webkit-app-region: no-drag;
+}
+
+.mouse-outline {
+  width: 130px;
+  height: 210px;
+  border: 3px solid #00ffcc;
+  border-radius: 70px;
+  position: relative;
+  display: flex;
+  background: rgba(0,0,0,0.6);
+  box-shadow: 0 0 8px #00ffcc44;
+}
+
+.mouse-left,
+.mouse-right {
+  width: 50%;
+  height: 50%;
+  position: relative;
+  overflow: hidden;
+}
+
+.mouse-left {
+  border-right: 2px solid #00ffcc;
+  border-bottom: 2px solid #00ffcc;
+}
+
+.mouse-right {
+  border-bottom: 2px solid #00ffcc;
+}
+
+.mouse-wheel {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 22px;
+  background: #00ffcc;
+  border-radius: 3px;
+}
+
+/* CLICK GLOW */
+.mouse-left.active,
+.mouse-right.active {
+  background: radial-gradient(circle, #00ffcc 0%, rgba(0,255,204,0.25) 60%, transparent 100%);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- KEYBOARD -->
+
+  <div class="keyboard">
+
+```
+<div class="row">
+  <div class="key" id="escape">ESC</div>
+  <div class="key" id="1">1</div>
+  <div class="key" id="2">2</div>
+  <div class="key" id="3">3</div>
+  <div class="key" id="4">4</div>
+</div>
+
+<div class="row">
+  <div class="key" id="q">Q</div>
+  <div class="key" id="w">W</div>
+  <div class="key" id="e">E</div>
+  <div class="key" id="r">R</div>
+</div>
+
+<div class="row">
+  <div class="key wide" id="shift">SHIFT</div>
+  <div class="key" id="a">A</div>
+  <div class="key" id="s">S</div>
+  <div class="key" id="d">D</div>
+  <div class="key" id="f">F</div>
+</div>
+
+<div class="row">
+  <div class="key wide" id="control">CTRL</div>
+  <div class="key space" id=" "> </div>
+  <div class="key" id="c">C</div>
+  <div class="key" id="v">V</div>
+</div>
+```
+
+  </div>
+
+  <!-- MOUSE -->
+
+  <div class="mouse">
+    <div class="mouse-outline">
+      <div class="mouse-left" id="mouse0"></div>
+      <div class="mouse-right" id="mouse2"></div>
+      <div class="mouse-wheel" id="wheel"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// KEY TRACKING
+let activeKeys = new Set();
+
+document.addEventListener("keydown", (e) => {
+  activeKeys.add(e.key.toLowerCase());
+  activeKeys.add(e.code.toLowerCase());
+  updateKeys();
+});
+
+document.addEventListener("keyup", (e) => {
+  activeKeys.delete(e.key.toLowerCase());
+  activeKeys.delete(e.code.toLowerCase());
+  updateKeys();
+});
+
+window.addEventListener("blur", () => {
+  activeKeys.clear();
+  updateKeys();
+});
+
+function updateKeys() {
+  const map = {
+    "1":["1"], "2":["2"], "3":["3"], "4":["4"],
+    escape:["escape","esc"],
+
+    q:["q"], w:["w"], e:["e"], r:["r"],
+    a:["a"], s:["s"], d:["d"], f:["f"],
+    c:["c"], v:["v"],
+
+    shift:["shift","shiftleft","shiftright"],
+    control:["control","controlleft","controlright"],
+    " ":[" ","space","spacebar"]
+  };
+
+  Object.keys(map).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    const active = map[id].some(k => activeKeys.has(k));
+    el.classList.toggle("active", active);
+  });
+}
+
+// MOUSE
+document.addEventListener("mousedown", e => {
+  if (e.button === 0) document.getElementById("mouse0").classList.add("active");
+  if (e.button === 2) document.getElementById("mouse2").classList.add("active");
+});
+
+document.addEventListener("mouseup", e => {
+  if (e.button === 0) document.getElementById("mouse0").classList.remove("active");
+  if (e.button === 2) document.getElementById("mouse2").classList.remove("active");
+});
+
+// DISABLE RIGHT CLICK MENU
+document.addEventListener("contextmenu", e => e.preventDefault());
+</script>
+
+</body>
+</html>
